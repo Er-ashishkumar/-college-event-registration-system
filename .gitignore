@@ -1,0 +1,23 @@
+# Database credentials — NEVER commit this
+db.php
+
+# Environment files
+.env
+.env.local
+
+# Images folder (usually large, not needed in repo)
+images/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# PHP logs
+*.log
+error_log
