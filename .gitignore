@@ -1,23 +1,12 @@
-# Database credentials — NEVER commit this
+# Ignore real DB credentials — commit db.example.php instead
 db.php
 
-# Environment files
-.env
-.env.local
-
-# Images folder (usually large, not needed in repo)
+# Ignore uploaded images and user content
 images/
 
-# OS files
+# OS / editor junk
 .DS_Store
 Thumbs.db
-
-# Editor files
-.vscode/
 .idea/
-*.sublime-project
-*.sublime-workspace
-
-# PHP logs
-*.log
-error_log
+.vscode/
+*.swp

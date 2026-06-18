@@ -1,61 +1,39 @@
 <?php
 session_start();
 include("db.php");
+include("admin_auth.php"); // Redirects to login if not authenticated
 
-// ✅ Admin password
-$admin_password = "DBMS";
+$success = false;
+$error   = '';
 
-if (!isset($_SESSION['admin_logged_in'])) {
-    if ($_SERVER["REQUEST_METHOD"] == "POST" && $_POST['password'] == $admin_password) {
-        $_SESSION['admin_logged_in'] = true;
-        header("Location: admin_add_event.php");
-        exit;
-    }
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['name'])) {
+    $name  = trim($_POST['name'] ?? '');
+    $date  = trim($_POST['date'] ?? '');
+    $venue = trim($_POST['venue'] ?? '');
+    $desc  = trim($_POST['description'] ?? '');
 
-    echo '
-    <html>
-    <head>
-        <title>Admin Login</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
-    <body>
-        <header>
-            <h1>College Event Registration System</h1>
-            <nav><a href="index.php">Home</a></nav>
-        </header>
-        <form method="POST">
-            <h2>Admin Login</h2>
-            <label>Enter Password:</label>
-            <input type="password" name="password" required>
-            <input type="submit" value="Login">
-        </form>
-        <footer>© 2025 College Event Registration System | Developed by Ashish Kumar</footer>
-    </body>
-    </html>';
-    exit;
-}
-
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['name'])) {
-    $name = $_POST['name'];
-    $date = $_POST['date'];
-    $venue = $_POST['venue'];
-    $desc = $_POST['description'];
-
-    $sql = "INSERT INTO event (name, date, venue, description)
-            VALUES ('$name', '$date', '$venue', '$desc')";
-
-    if (mysqli_query($conn, $sql)) {
-        echo "<h3 style='text-align:center; color:green;'>✅ Event added successfully!</h3>";
+    if (empty($name) || empty($date) || empty($venue)) {
+        $error = "Event name, date, and venue are required.";
     } else {
-        echo "<h3 style='text-align:center; color:red;'>❌ Error: " . mysqli_error($conn) . "</h3>";
+        $stmt = mysqli_prepare($conn,
+            "INSERT INTO event (name, date, venue, description) VALUES (?, ?, ?, ?)"
+        );
+        mysqli_stmt_bind_param($stmt, "ssss", $name, $date, $venue, $desc);
+
+        if (mysqli_stmt_execute($stmt)) {
+            $success = true;
+        } else {
+            $error = "Failed to add event. Please try again.";
+        }
     }
 }
 ?>
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Add Event</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Event — Admin Panel</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -72,24 +50,33 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['name'])) {
 
 <h2>Add New Event</h2>
 
-<form method="POST">
-    <label>Event Name:</label>
-    <input type="text" name="name" required>
+<?php if ($success): ?>
+    <p style="text-align:center; color:green; font-weight:bold;">Event added successfully!</p>
+<?php elseif (!empty($error)): ?>
+    <p style="text-align:center; color:red; font-weight:bold;"><?php echo htmlspecialchars($error); ?></p>
+<?php endif; ?>
 
-    <label>Date:</label>
-    <input type="date" name="date" required>
+<form method="POST" action="">
+    <label for="name">Event Name: <span style="color:red;">*</span></label>
+    <input type="text" id="name" name="name" required
+           value="<?php echo htmlspecialchars($_POST['name'] ?? ''); ?>">
 
-    <label>Venue:</label>
-    <input type="text" name="venue" required>
+    <label for="date">Date: <span style="color:red;">*</span></label>
+    <input type="date" id="date" name="date" required
+           value="<?php echo htmlspecialchars($_POST['date'] ?? ''); ?>">
 
-    <label>Description:</label>
-    <textarea name="description"></textarea>
+    <label for="venue">Venue: <span style="color:red;">*</span></label>
+    <input type="text" id="venue" name="venue" required
+           value="<?php echo htmlspecialchars($_POST['venue'] ?? ''); ?>">
+
+    <label for="description">Description:</label>
+    <textarea id="description" name="description"><?php echo htmlspecialchars($_POST['description'] ?? ''); ?></textarea>
 
     <input type="submit" value="Add Event">
 </form>
 
 <footer>
-    © 2025 College Event Registration System | Developed by Ashish Kumar
+    &copy; 2025 College Event Registration System | Developed by Ashish Kumar
 </footer>
 
 </body>

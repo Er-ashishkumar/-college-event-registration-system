@@ -1,38 +1,37 @@
-# 🎓 College Event Registration System
+# College Event Registration System
 
-A PHP + MySQL web application that allows students to browse and register for college events, with an admin panel for managing events and viewing registrations.
-
----
-
-## ✨ Features
-
-- 📅 View all upcoming college events with registration counts
-- 📝 Students can register for events (duplicate registration prevented)
-- 🔒 Admin panel protected by password
-- ➕ Admin can add new events
-- 👀 Admin can view and search all registrations
-- ⬇️ Export registrations to CSV
-- 🚫 Registration auto-closes after the event date passes
-- 📱 Responsive design for mobile and desktop
+A PHP + MySQL web application that lets students browse and register for college events, with a password-protected admin panel for managing events and viewing registrations.
 
 ---
 
-## 🛠️ Tech Stack
+## Features
 
-| Layer    | Technology        |
-|----------|-------------------|
-| Frontend | HTML, CSS         |
-| Backend  | PHP               |
-| Database | MySQL             |
-| Server   | Apache (XAMPP)    |
+- View all upcoming college events
+- Students can register for events (duplicate registration is prevented automatically)
+- Registration closes automatically once an event's date has passed
+- Admin panel protected by password
+- Admin can add new events
+- Admin can view, search, and export all registrations to CSV
+- Responsive design for mobile and desktop
 
 ---
 
-## ⚙️ Setup Instructions
+## Tech Stack
+
+| Layer    | Technology     |
+|----------|----------------|
+| Frontend | HTML, CSS      |
+| Backend  | PHP 7.4+       |
+| Database | MySQL          |
+| Server   | Apache (XAMPP) |
+
+---
+
+## Setup Instructions
 
 ### 1. Requirements
 - XAMPP (or any Apache + PHP + MySQL stack)
-- PHP 7.4+
+- PHP 7.4 or higher
 
 ### 2. Clone / Download
 ```bash
@@ -46,50 +45,58 @@ Open phpMyAdmin or run in MySQL CLI:
 mysql -u root -p < schema.sql
 ```
 
-### 4. Configure DB connection
+### 4. Configure the database connection
 ```bash
 cp db.example.php db.php
 ```
-Edit `db.php` with your MySQL username and password.
+Open `db.php` and fill in your MySQL username and password.
 
-### 5. Run
-Open your browser and go to:
+### 5. Add a background image (optional)
+Place your background image at:
+```
+images/background.jpg
+```
+If you skip this, the page will have a plain white background.
+
+### 6. Run the app
+Open your browser:
 ```
 http://localhost/college_event_system/
 ```
 
 ---
 
-## 🔐 Admin Access
+## Admin Access
 
 Go to `admin_login.php` and enter the admin password.
 
-> ⚠️ Change the default password in `admin_login.php` and `admin_auth.php` before deploying.
+> **Important:** Change the default password (`DBMS`) in `admin_login.php` and `admin_auth.php` before deploying to any real server.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 college_event_system/
-├── index.php                     # Home — lists all events
+├── index.php                     # Home — lists all upcoming events
 ├── register.php                  # Student registration form
-├── insert_registration.php       # Handles form submission
+├── insert_registration.php       # Handles registration form submission
 ├── admin_login.php               # Admin login page
-├── admin_auth.php                # Shared admin auth logic
-├── admin_add_event.php           # Admin — add new event
-├── admin_view_registrations.php  # Admin — view/search/export registrations
+├── admin_auth.php                # Shared admin authentication (include in admin pages)
+├── admin_add_event.php           # Admin — add a new event
+├── admin_view_registrations.php  # Admin — view, search, and export registrations
 ├── logout.php                    # Destroys admin session
 ├── style.css                     # All styles
-├── db.example.php                # DB config template (commit this)
-├── db.php                        # DB config with credentials (DO NOT commit)
+├── db.example.php                # DB config template (safe to commit)
+├── db.php                        # DB config with credentials (gitignored — do NOT commit)
 ├── schema.sql                    # Database schema + sample data
+├── images/                       # Background image folder (gitignored)
 └── .gitignore
 ```
 
 ---
 
-## 👨‍💻 Developed By
+## Developed By
 
 **Ashish Kumar**  
-© 2025 College Event Registration System
+&copy; 2025 College Event Registration System

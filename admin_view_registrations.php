@@ -1,64 +1,56 @@
 <?php
 session_start();
 include("db.php");
+include("admin_auth.php"); // Redirects to login if not authenticated
 
-$admin_password = "DBMS";
+// CSV export
+if (isset($_GET['export']) && $_GET['export'] === 'csv') {
+    $query = "SELECT r.reg_id, r.student_name, r.uid, r.phone, e.name AS event_name, r.created_at
+              FROM registration r
+              JOIN event e ON r.event_id = e.event_id
+              ORDER BY r.reg_id DESC";
+    $result = mysqli_query($conn, $query);
 
-if (!isset($_SESSION['admin_logged_in'])) {
-    if ($_SERVER["REQUEST_METHOD"] == "POST" && $_POST['password'] == $admin_password) {
-        $_SESSION['admin_logged_in'] = true;
-        header("Location: admin_view_registrations.php");
-        exit;
+    header('Content-Type: text/csv');
+    header('Content-Disposition: attachment; filename="registrations_' . date('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fputcsv($out, ['Reg ID', 'Student Name', 'UID', 'Phone', 'Event Name', 'Registered At']);
+    while ($row = mysqli_fetch_assoc($result)) {
+        fputcsv($out, $row);
     }
-
-    echo '
-    <html>
-    <head>
-        <title>Admin Login</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
-    <body>
-        <header>
-            <h1>College Event Registration System</h1>
-            <nav><a href="index.php">Home</a></nav>
-        </header>
-        <form method="POST">
-            <h2>Admin Login</h2>
-            <label>Enter Password:</label>
-            <input type="password" name="password" required>
-            <input type="submit" value="Login">
-        </form>
-        <footer>© 2025 College Event Registration System | Developed by Ashish Kumar</footer>
-    </body>
-    </html>';
+    fclose($out);
     exit;
 }
 
-$search = "";
-if (isset($_GET['search'])) {
-    $search = mysqli_real_escape_string($conn, $_GET['search']);
-    $query = "SELECT registration.*, event.name AS event_name 
-              FROM registration 
-              JOIN event ON registration.event_id = event.event_id
-              WHERE registration.student_name LIKE '%$search%' 
-              OR registration.reg_id LIKE '%$search%' 
-              OR registration.uid LIKE '%$search%' 
-              OR event.name LIKE '%$search%'
-              ORDER BY reg_id DESC";
+$search = '';
+if (!empty($_GET['search'])) {
+    $search = trim($_GET['search']);
+    $like   = "%{$search}%";
+    $stmt = mysqli_prepare($conn,
+        "SELECT r.*, e.name AS event_name
+         FROM registration r
+         JOIN event e ON r.event_id = e.event_id
+         WHERE r.student_name LIKE ? OR r.uid LIKE ? OR e.name LIKE ?
+         ORDER BY r.reg_id DESC"
+    );
+    mysqli_stmt_bind_param($stmt, "sss", $like, $like, $like);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
 } else {
-    $query = "SELECT registration.*, event.name AS event_name 
-              FROM registration 
-              JOIN event ON registration.event_id = event.event_id
-              ORDER BY reg_id DESC";
+    $result = mysqli_query($conn,
+        "SELECT r.*, e.name AS event_name
+         FROM registration r
+         JOIN event e ON r.event_id = e.event_id
+         ORDER BY r.reg_id DESC"
+    );
 }
-
-$result = mysqli_query($conn, $query);
 ?>
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>View Registrations</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Registrations — Admin Panel</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -75,41 +67,52 @@ $result = mysqli_query($conn, $query);
 
 <h2>All Student Registrations</h2>
 
-<form method="GET" style="text-align:center; width:50%; margin:auto;">
-    <input type="text" name="search" placeholder="Search by Name, UID, or Event Name" 
-           value="<?php echo htmlspecialchars($search); ?>" 
+<div style="text-align:center; margin-bottom:15px;">
+    <a href="admin_view_registrations.php?export=csv"
+       style="background:#0097e6; padding:8px 16px; border-radius:6px; color:white; font-weight:bold;">
+        Export to CSV
+    </a>
+</div>
+
+<form method="GET" style="text-align:center; width:50%; margin:0 auto 20px;">
+    <input type="text" name="search"
+           placeholder="Search by name, UID, or event"
+           value="<?php echo htmlspecialchars($search); ?>"
            style="width:70%; padding:8px; border-radius:6px; border:1px solid #ccc;">
     <input type="submit" value="Search">
+    <?php if (!empty($search)): ?>
+        <a href="admin_view_registrations.php" style="margin-left:8px; background:#888;">Clear</a>
+    <?php endif; ?>
 </form>
 
 <table border="1">
-<tr>
-    <th>Reg_ID</th>
-    <th>Student Name</th>
-    <th>UID</th>
-    <th>Phone</th>
-    <th>Event Name</th>
-</tr>
+    <tr>
+        <th>Reg ID</th>
+        <th>Student Name</th>
+        <th>UID</th>
+        <th>Phone</th>
+        <th>Event Name</th>
+        <th>Registered At</th>
+    </tr>
 
-<?php
-if (mysqli_num_rows($result) > 0) {
-    while ($row = mysqli_fetch_assoc($result)) {
-        echo "<tr>
-                <td>{$row['reg_id']}</td>
-                <td>{$row['student_name']}</td>
-                <td>{$row['uid']}</td>
-                <td>{$row['phone']}</td>
-                <td>{$row['event_name']}</td>
-              </tr>";
-    }
-} else {
-    echo "<tr><td colspan='5'>No records found.</td></tr>";
-}
-?>
+    <?php if (mysqli_num_rows($result) > 0): ?>
+        <?php while ($row = mysqli_fetch_assoc($result)): ?>
+        <tr>
+            <td><?php echo htmlspecialchars($row['reg_id']); ?></td>
+            <td><?php echo htmlspecialchars($row['student_name']); ?></td>
+            <td><?php echo htmlspecialchars($row['uid']); ?></td>
+            <td><?php echo htmlspecialchars($row['phone'] ?: '—'); ?></td>
+            <td><?php echo htmlspecialchars($row['event_name']); ?></td>
+            <td><?php echo htmlspecialchars($row['created_at']); ?></td>
+        </tr>
+        <?php endwhile; ?>
+    <?php else: ?>
+        <tr><td colspan="6">No records found.</td></tr>
+    <?php endif; ?>
 </table>
 
 <footer>
-    © 2025 College Event Registration System | Developed by Ashish Kumar
+    &copy; 2025 College Event Registration System | Developed by Ashish Kumar
 </footer>
 
 </body>

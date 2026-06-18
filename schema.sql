@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS registration (
     UNIQUE KEY unique_registration (uid, event_id)  -- prevents duplicate registrations
 );
 
--- Sample data (optional — remove if not needed)
+-- Sample data (optional — remove before deploying to production)
 INSERT INTO event (name, date, venue, description) VALUES
 ('Tech Fest 2025',       '2025-09-15', 'Main Auditorium',    'Annual technology festival with competitions and workshops.'),
 ('Cultural Night',       '2025-10-05', 'Open Air Theatre',   'A celebration of music, dance and art.'),

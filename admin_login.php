@@ -1,26 +1,27 @@
 <?php
 session_start();
 
-// ✅ Change this password as you like
-$correct_password = "DBMS";
+// ⚠️ Change this password before deploying to a real server
+define('ADMIN_PASSWORD', 'DBMS');
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $password = $_POST['password'];
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $password = $_POST['password'] ?? '';
 
-    if ($password === $correct_password) {
+    if ($password === ADMIN_PASSWORD) {
         $_SESSION['admin_logged_in'] = true;
         header("Location: admin_add_event.php");
         exit();
     } else {
-        $error = "❌ Incorrect password. Try again.";
+        $error = "Incorrect password. Please try again.";
     }
 }
 ?>
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Admin Login</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login — College Event Registration</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -34,20 +35,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 <h2>Admin Login</h2>
 
+<?php if (!empty($error)): ?>
+    <p class="error"><?php echo htmlspecialchars($error); ?></p>
+<?php endif; ?>
+
 <form method="POST" action="">
-    <label>Enter Admin Password:</label>
-    <input type="password" name="password" required>
+    <label for="password">Admin Password:</label>
+    <input type="password" id="password" name="password" required autocomplete="current-password">
     <input type="submit" value="Login">
 </form>
 
-<?php
-if (!empty($error)) {
-    echo "<p class='error'>$error</p>";
-}
-?>
-
 <footer>
-    © 2025 College Event Registration System | Developed by Ashish Kumar
+    &copy; 2025 College Event Registration System | Developed by Ashish Kumar
 </footer>
 
 </body>

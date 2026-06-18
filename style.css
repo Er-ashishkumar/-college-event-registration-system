@@ -1,7 +1,7 @@
-/* 🌐 Global Styles */
+/* Global Styles */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-image: url("images/background.jpg.jpeg"); /* ✅ Correct image path */
+    background-image: url("images/background.jpg");
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -12,7 +12,7 @@ body {
     min-height: 100vh;
 }
 
-/* 🩶 Light overlay for readability */
+/* Light overlay for readability */
 body::before {
     content: "";
     position: fixed;
@@ -20,11 +20,11 @@ body::before {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(255, 255, 255, 0.75); /* white transparent layer */
-    z-index: -1; /* keeps it behind content */
+    background: rgba(255, 255, 255, 0.75);
+    z-index: -1;
 }
 
-/* 🌟 Header */
+/* Header */
 header {
     background: rgba(39, 60, 117, 0.9);
     color: white;
@@ -39,7 +39,7 @@ h1 {
     margin: 0;
 }
 
-/* 🧭 Navigation */
+/* Navigation */
 nav {
     margin-top: 10px;
 }
@@ -64,18 +64,14 @@ nav a.active {
     background: #44bd32;
 }
 
-nav a[style*="e84118"] {
-    background: #e84118 !important;
-}
-
-/* 🧾 Headings */
+/* Headings */
 h2 {
     text-align: center;
     color: #2f3640;
     margin-top: 30px;
 }
 
-/* 📋 Tables */
+/* Tables */
 table {
     border-collapse: collapse;
     width: 85%;
@@ -105,7 +101,7 @@ tr:hover {
     background-color: #f1f2f6;
 }
 
-/* 🧠 Forms */
+/* Forms */
 form {
     width: 60%;
     max-width: 600px;
@@ -125,6 +121,7 @@ label {
 
 input[type="text"],
 input[type="email"],
+input[type="tel"],
 input[type="date"],
 input[type="password"],
 textarea {
@@ -137,7 +134,8 @@ textarea {
     transition: 0.2s;
 }
 
-input:focus, textarea:focus {
+input:focus,
+textarea:focus {
     border-color: #40739e;
     outline: none;
     box-shadow: 0 0 5px rgba(64, 115, 158, 0.4);
@@ -148,8 +146,10 @@ textarea {
     height: 80px;
 }
 
-/* 🔘 Buttons */
-a, input[type="submit"], button {
+/* Buttons & Links */
+a,
+input[type="submit"],
+button {
     background-color: #44bd32;
     color: white;
     text-decoration: none;
@@ -161,18 +161,26 @@ a, input[type="submit"], button {
     cursor: pointer;
 }
 
-a:hover, input[type="submit"]:hover, button:hover {
+a:hover,
+input[type="submit"]:hover,
+button:hover {
     background-color: #009432;
 }
 
-/* ❌ Error Message */
+/* Error / Success Messages */
 .error {
-    color: red;
+    color: #c0392b;
     text-align: center;
     font-weight: bold;
+    background: #fdecea;
+    padding: 10px;
+    border-radius: 6px;
+    width: 60%;
+    max-width: 600px;
+    margin: 10px auto;
 }
 
-/* 🦶 Footer */
+/* Footer */
 footer {
     text-align: center;
     padding: 15px;
@@ -183,7 +191,7 @@ footer {
     font-size: 14px;
 }
 
-/* 📱 Responsive Design */
+/* Responsive */
 @media (max-width: 768px) {
     table {
         width: 95%;
