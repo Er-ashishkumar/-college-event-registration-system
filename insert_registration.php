@@ -11,7 +11,7 @@ $uid      = trim($_POST['uid'] ?? '');
 $phone    = trim($_POST['phone'] ?? '');
 $event_id = isset($_POST['event_id']) ? (int)$_POST['event_id'] : 0;
 
-// Basic server-side validation
+// basic validation
 if (empty($name) || empty($uid) || $event_id <= 0) {
     die("
     <!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'>
@@ -24,7 +24,7 @@ if (empty($name) || empty($uid) || $event_id <= 0) {
     </body></html>");
 }
 
-// Verify event exists and hasn't passed
+// check if event exists and is not past date
 $stmt = mysqli_prepare($conn, "SELECT event_id, date FROM event WHERE event_id = ?");
 mysqli_stmt_bind_param($stmt, "i", $event_id);
 mysqli_stmt_execute($stmt);
@@ -42,7 +42,7 @@ if (!$event || $event['date'] < date('Y-m-d')) {
     </body></html>");
 }
 
-// Insert using prepared statement — prevents SQL injection
+// insert the registration
 $stmt = mysqli_prepare($conn,
     "INSERT INTO registration (student_name, uid, phone, event_id) VALUES (?, ?, ?, ?)"
 );
@@ -51,9 +51,8 @@ mysqli_stmt_bind_param($stmt, "sssi", $name, $uid, $phone, $event_id);
 if (mysqli_stmt_execute($stmt)) {
     $success = true;
 } else {
-    // Check for duplicate registration (unique key violation = error 1062)
     $errno = mysqli_errno($conn);
-    $duplicate = ($errno === 1062);
+    $duplicate = ($errno === 1062); // error 1062 = duplicate entry
 }
 ?>
 <!DOCTYPE html>
@@ -76,18 +75,18 @@ if (mysqli_stmt_execute($stmt)) {
 <?php if (!empty($success)): ?>
     <h2 style="text-align:center; color:green;">Registration Successful!</h2>
     <p style="text-align:center;">
-        You have been registered. See you at the event, <?php echo htmlspecialchars($name); ?>!
+        Thanks <?php echo htmlspecialchars($name); ?>, you are registered for this event!
     </p>
     <p style="text-align:center;"><a href="index.php">Back to Events</a></p>
 <?php elseif (!empty($duplicate)): ?>
     <h2 style="text-align:center; color:orange;">Already Registered</h2>
     <p style="text-align:center;">
-        Your UID <strong><?php echo htmlspecialchars($uid); ?></strong> is already registered for this event.
+        UID <strong><?php echo htmlspecialchars($uid); ?></strong> is already registered for this event.
     </p>
     <p style="text-align:center;"><a href="index.php">Back to Events</a></p>
 <?php else: ?>
     <h2 style="text-align:center; color:red;">Something went wrong.</h2>
-    <p style="text-align:center;">Please try again or contact the admin.</p>
+    <p style="text-align:center;">Please try again or contact admin.</p>
     <p style="text-align:center;"><a href="javascript:history.back()">Go Back</a></p>
 <?php endif; ?>
 
